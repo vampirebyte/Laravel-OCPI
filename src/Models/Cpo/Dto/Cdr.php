@@ -11,7 +11,7 @@ use Ocpi\Support\Payload;
  * - 2.1.1: stop_date_time, auth_id, the full `location` (with only the EVSE
  *   and connector used), a number as total_cost (what the driver pays);
  * - 2.2.1: country_code / party_id, end_date_time, session_id, cdr_token,
- *   cdr_location, Price objects as costs.
+ *   cdr_location, Price objects as costs, signed_data.
  */
 class Cdr implements OcpiObject
 {
@@ -25,6 +25,7 @@ class Cdr implements OcpiObject
      * @param  float  $totalTime  hours
      * @param  float|null  $totalParkingTime  hours
      * @param  string|null  $invoiceReferenceId  2.2+: our invoice of the session - set when we, not the PTP, invoice a session paid on a terminal
+     * @param  SignedData|null  $signedData  2.2+: the meter readings of the session signed by the meter
      */
     public function __construct(
         public readonly string $id,
@@ -51,6 +52,7 @@ class Cdr implements OcpiObject
         public readonly ?Price $totalParkingCost = null,
         public readonly ?string $meterId = null,
         public readonly ?string $invoiceReferenceId = null,
+        public readonly ?SignedData $signedData = null,
     ) {}
 
     public function toArray(string $version): array
@@ -103,6 +105,7 @@ class Cdr implements OcpiObject
             'currency' => $this->currency,
             'tariffs' => $tariffs ?: null,
             'charging_periods' => $chargingPeriods,
+            'signed_data' => $this->signedData?->toArray(),
             'total_cost' => $this->totalCost->toArray(),
             'total_fixed_cost' => $this->totalFixedCost?->toArray(),
             'total_energy' => round($this->totalEnergy, 4),
